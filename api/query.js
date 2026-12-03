@@ -157,9 +157,9 @@ export default async function handler(req, res) {
 
     // 4. Query Claude
     const message = await anthropic.messages.create({
-      model: "claude-sonnet-4-5-20250929",
+      model: "claude-sonnet-5-5",
       max_tokens: 1000,
-      temperature: 0.35,
+      thinking: { type: "between_tools" }, // Sonnet 5.5: no reasoning pass for a short RAG answer
       system: SYSTEM_PROMPT,
       messages: [
         {
@@ -169,7 +169,8 @@ export default async function handler(req, res) {
       ],
     });
 
-    const answer = message.content[0]?.text || "No response generated.";
+    const textBlock = message.content.find(function(b) { return b.type === "text"; });
+    const answer = (textBlock && textBlock.text) || "No response generated.";
     const sources = [...new Set(validChunks.map(function(c) { return c.book_title; }).filter(Boolean))];
     return res.json({ answer: answer, sources: sources });
   } catch (err) {
