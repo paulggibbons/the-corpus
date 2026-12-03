@@ -159,7 +159,6 @@ export default async function handler(req, res) {
     const message = await anthropic.messages.create({
       model: "claude-sonnet-5-5",
       max_tokens: 1000,
-      temperature: 0.35,
       system: SYSTEM_PROMPT,
       messages: [
         {
